@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الجداول الدراسية 26-27 | قسم علوم الحاسب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #2b5282;
+      --accent: #0ea5e9;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --cs-bg: #dbeafe; --cs-text: #1e40af;
+      --sw-bg: #dcfce7; --sw-text: #166534;
+      --ai-bg: #f3e8ff; --ai-text: #6b21a8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Login Screen */
+    .login-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #0284c7 100%);
+    }
+    .login-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 20px;
+      padding: 40px 34px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+    .logo-badge {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      box-shadow: 0 10px 20px rgba(14, 165, 233, 0.3);
+    }
+    .login-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.6;
+      margin-bottom: 6px;
+    }
+    .login-subtitle {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 28px;
+    }
+    .form-group {
+      text-align: right;
+      margin-bottom: 18px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .input-box {
+      position: relative;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      direction: ltr;
+      text-align: left;
+    }
+    .form-group input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15);
+    }
+    .toggle-pwd {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: inherit;
+      font-weight: 600;
+    }
+    .btn-login {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-login:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(30, 58, 95, 0.3);
+    }
+    .error-msg {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* Dashboard */
+    .dashboard {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .topbar-title h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+    .topbar-title p {
+      font-size: 0.88rem;
+      opacity: 0.85;
+    }
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-action {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-action:hover {
+      background: rgba(255,255,255,0.24);
+    }
+    .btn-logout {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+    .btn-logout:hover {
+      background: rgba(239, 68, 68, 0.4);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 28px auto;
+      padding: 0 20px;
+    }
+    .welcome-banner {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 22px;
+      border-right: 6px solid var(--accent);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .welcome-banner h2 {
+      font-size: 1.35rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .welcome-banner span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--border);
+    }
+    .stat-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .search-input {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.9rem;
+      min-width: 240px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .table-card {
+      background: var(--card);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+    .table-responsive {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+    }
+    thead {
+      background: var(--primary);
+      color: #fff;
+    }
+    th {
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+      vertical-align: middle;
+    }
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .badge-CS { background: var(--cs-bg); color: var(--cs-text); }
+    .badge-Software { background: var(--sw-bg); color: var(--sw-text); }
+    .badge-AI { background: var(--ai-bg); color: var(--ai-text); }
+    .code-cell {
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      color: var(--primary);
+      direction: ltr;
+      text-align: center;
+    }
+    .hours-cell {
+      font-weight: 800;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    @media print {
+      .topbar-actions, .controls-bar { display: none !important; }
+      body { background: #fff; }
+      .table-card, .stat-card, .welcome-banner { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login View -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <div class="logo-badge">CS</div>
+      <h1 class="login-title">الجداول الدراسية للفصل الدراسي الثاني<br>من العام الجامعي 26-27</h1>
+      <div class="login-subtitle">قسم علوم الحاسب</div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="username">اسم المستخدم (Username)</label>
+          <input type="text" id="username" placeholder="أدخل اسم المستخدم" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="password">كلمة المرور (Password)</label>
+          <div class="input-box">
+            <input type="password" id="password" placeholder="أدخل كلمة المرور" required autocomplete="current-password" />
+            <button type="button" class="toggle-pwd" onclick="togglePassword()">إظهار</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-login">تسجيل الدخول وعرض الجدول</button>
+        <div id="errorMsg" class="error-msg">اسم المستخدم أو كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="dashboardView" class="dashboard">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>الجداول الدراسية للفصل الدراسي الثاني 2026-2027</h1>
+        <p>قسم علوم الحاسب</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-action" onclick="window.print()">🖨️ طباعة الجدول</button>
+        <button class="btn-action btn-logout" onclick="logout()">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="welcome-banner">
+        <div>
+          <span id="roleLabel">عضو هيئة التدريس</span>
+          <h2 id="facultyName"></h2>
+        </div>
+        <div>
+          <span>الفصل الدراسي الثاني — العام الجامعي 2026 / 2027</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">إجمالي عدد المقررات</div>
+          <div class="stat-value" id="statCourses">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">إجمالي الساعات التدريسية</div>
+          <div class="stat-value" id="statHours">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">البرامج</div>
+          <div class="stat-value" id="statPrograms" style="font-size:1.15rem; margin-top:8px;">-</div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="filter-pills" id="filterPills">
+          <button class="pill active" onclick="setProgramFilter('ALL', this)">الكل</button>
+          <button class="pill" onclick="setProgramFilter('CS', this)">CS</button>
+          <button class="pill" onclick="setProgramFilter('Software', this)">Software</button>
+          <button class="pill" onclick="setProgramFilter('AI', this)">AI</button>
+        </div>
+        <input type="text" id="searchInput" class="search-input" placeholder="بحث باسم المقرر أو الكود..." oninput="renderTable()" />
+      </div>
+
+      <div class="table-card">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr id="tableHeader"></tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const USERS = {"jihad.taher": {"name": "د. جهاد محمد طاهر محمد كامل", "password": "CS2774", "role": "faculty", "courses": [{"program": "CS", "level": "المستوى الأول - لائحة جديدة", "code": "CSD101", "course": "Digital Logic Design", "hours": 2}, {"program": "CS", "level": "المستوى الأول - لائحة جديدة", "code": "CSD101", "course": "Digital Logic Design", "hours": 2}, {"program": "Software", "level": "المستوى الأول", "code": "UNI113", "course": "Societal Issues", "hours": 4}, {"program": "Software", "level": "المستوى الرابع", "code": "CSC404", "course": "minor elective -DISTRIBUTED SYSTEMS", "hours": 2}, {"program": "AI", "level": "المستوى الأول", "code": "ADS120", "course": "Logic Circuits", "hours": 2}]}, "amir.elaf": {"name": "د. أمير عبد العزيز العف", "password": "CS8603", "role": "faculty", "courses": [{"program": "CS", "level": "المستوى الأول - لائحة جديدة", "code": "CSD101", "course": "Digital Logic Design", "hours": 2}, {"program": "CS", "level": "المستوى الثالث - لائحة جديدة", "code": "CSD338", "course": "Introduction to Computer Networks", "hours": 2}, {"program": "Software", "level": "المستوى الثاني", "code": "CSC303", "course": "Operating Systems", "hours": 4}, {"program": "AI", "level": "المستوى الثاني", "code": "ACS221", "course": "Operating Systems", "hours": 2}]}, "amira.sayed": {"name": "د/ أميرة سيد إبراهيم محمد احمد", "password": "CS2303", "role": "faculty", "courses": [{"program": "CS", "level": "المستوى الأول - لائحة جديدة", "code": "CSD106", "course": "Fundamentals of Programming", "hours": 2}, {"program": "Software", "level": "المستوى الأول", "code": "CSC103", "course": "Programming Principles", "hours": 2}, {"program": "Software", "level": "المستوى الرابع", "code": "SEN402", "course": "Software Component & Design Pattern", "hours": 2}, {"program": "AI", "level": "المستوى الرابع", "code": "ADS423", "course": "Selected topics at Artificial Intelligence", "hours": 2}]}, "marwa.fekry": {"name": "أ.م.د/ مروة فكري محمد عبد الله", "password": "CS1222", "role": "faculty", "courses": [{"program": "CS", "level": "المستوى الأول - لائحة جديدة", "code": "CSD106", "course": "Fundamentals of Programming", "hours": 2}, {"program": "Software", "level": "المستوى الثاني", "code": "SEN202", "course": "Software Engineering II", "hours": 4}, {"program": "Software", "level": "المستوى الثالث", "code": "SEN304", "course": "Major Elective -Verification and validation", "hours": 2}, {"program": "Software", "level": "المستوى الرابع", "code": "CSC405", "course": "Major Elective - Formal Methods in Software Engineering", "hours": 2}]}, "magdy.shayboub": {"name": "أ.م.د/ مجدي شيبوب على محمود", "password": "CS6283", "role": "faculty", "courses": [{"program": "CS", "level": "المستوى الأول - لائحة جديدة", "code": "CSD106", "course": "Fundamentals of Programming", "hours": 2}, {"program": "Software", "level": "المستوى الأول", "code": "CSC103", "course": "Programming Principles", "hours": 2}, {"program": "Software", "level": "المستوى الأول", "code": "CSC202", "course": "Computer Organization & Architecture", "hours": 2}, {"program": "Cyber", "level": "المستوى الثاني", "code": "CIS201", "course": "Computer Organization and Architecture", "hours": 4}]}, "safa.abdelaziz": {"name": "د/ صفا عبد العزيز احمد", "password": "CS7653", "role": "faculty", "courses": [{"program": "CS", "level": "المستوى الثاني - لائحة جديدة", "code": "CSD230", "course": "Analysis of algorithms", "hours": 2}, {"program": "Software", "level": "المستوى الثاني", "code": "SEN203", "course": "Software Project Management", "hours": 4}, {"program": "Software", "level": "المستوى الثاني", "code": "CSC204", "course": "Algorithm Analysis & Design", "hours": 2}, {"program": "AI", "level": "المستوى الثاني", "code": "ACS220", "course": "Analysis and Design of Algorithms", "hours": 2}]}, "ismail.mohamed": {"name": "د. إسماعيل محمد إسماعيل", "password": "CS4006", "role": "faculty", "courses": [{"program": "CS", "level": "المستوى الثاني - لائحة جديدة", "code": "CSD230", "course": "Analysis of algorithms", "hours": 2}, {"program": "CS", "level": "المستوى الثالث - لائحة جديدة", "code": "CSD336", "course": "Theory and Design of Compilers", "hours": 2}, {"program": "Software", "level": "المستوى الثاني", "code": "CSC204", "course": "Algorithm Analysis & Design", "hours": 2}, {"program": "Software", "level": "المستوى الثاني", "code": "CSC206", "course": "Compiler Design", "hours": 4}, {"program": "Software", "level": "المستوى الثالث", "code": "SEN303", "course": "Human Computer Interaction", "hours": 2}]}, "reham.amin": {"name": "د. ريهام امين احمد على", "password": "CS7533", "role": "faculty", "courses": [{"program": "CS", "level": "المستوى الثالث - لائحة جديدة", "code": "CSD337", "course": "Computer Graphics", "hours": 2}, {"program": "CS", "level": "المستوى الثالث - لائحة جديدة", "code": "CSD340", "course": "Simulation and Modeling", "hours": 2}, {"program": "Software", "level": "المستوى الثالث", "code": "CSC305", "course": "Simulation and modeling", "hours": 2}, {"program": "Software", "level": "المستوى الثالث", "code": "CSC310", "course": "Minor Elective- Advanced Database", "hours": 2}, {"program": "AI", "level": "المستوى الثالث", "code": "ADS324", "course": "Internet of things", "hours": 2}]}, "mohamed.khamis": {"name": "أ.د/ محمد خميس أبو السعود", "password": "CS3950", "role": "faculty", "courses": [{"program": "CS", "level": "المستوى الثالث - لائحة جديدة", "code": "CSD341", "course": "Software Engineering", "hours": 2}, {"program": "Software", "level": "المستوى الثالث", "code": "SEN302", "course": "Software Requirements Engineering", "hours": 2}, {"program": "Software", "level": "المستوى الثالث", "code": "CSC304", "course": "Parallel Programming", "hours": 2}, {"program": "Software", "level": "المستوى الرابع", "code": "SEN406", "course": "Major Elective- Security in Software Engineering", "hours": 2}, {"program": "AI", "level": "المستوى الثاني", "code": "ACS222", "course": "Artificial Intelligence", "hours": 2}, {"program": "AI", "level": "المستوى الثالث", "code": "ADS336", "course": "Soft Computing", "hours": 2}]}, "hend.shaaban": {"name": "د/ هند شعبان حسين أحمد", "password": "CS6697", "role": "faculty", "courses": [{"program": "CS", "level": "المستوى الثالث - لائحة جديدة", "code": "CSD342", "course": "  Advanced Programming Languages", "hours": 2}, {"program": "Software", "level": "المستوى الثاني", "code": "CSC401", "course": "Advanced Programming & Dynamic Languages", "hours": 4}, {"program": "AI", "level": "المستوى الأول", "code": "ACS120", "course": "Objected Oriented Programming", "hours": 2}]}, "hassan.elwasif": {"name": "أ.د/ حسن المهدى الوصيف", "password": "CS3933", "role": "faculty", "courses": [{"program": "CS", "level": "المستوى الرابع - لائحة جديدة", "code": "CSD451", "course": "Computer and Network Security", "hours": 2}, {"program": "AI", "level": "المستوى الأول", "code": "ADS120", "course": "Logic Circuits", "hours": 2}, {"program": "Cyber", "level": "المستوى الثاني", "code": "CIS206", "course": "IoT", "hours": 4}]}, "samah.zakaria": {"name": "د. سماح أحمد زكريا السيد شحاته", "password": "CS5533", "role": "faculty", "courses": [{"program": "CS", "level": "المستوى الرابع - لائحة جديدة", "code": "CSD447", "course": "Cloud Computing", "hours": 2}, {"program": "CS", "level": "المستوى الرابع - لائحة جديدة", "code": "CSD446", "course": "Elective Course (6)  - Optimization Methods", "hours": 2}, {"program": "Software", "level": "المستوى الأول", "code": "CSC202", "course": "Computer Organization & Architecture", "hours": 2}, {"program": "AI", "level": "المستوى الأول", "code": "ACS120", "course": "Objected Oriented Programming", "hours": 2}, {"program": "AI", "level": "المستوى الثالث", "code": "ADS324", "course": "Internet of things", "hours": 2}]}, "mohamed.ibrahim": {"name": "أ.م.د/ محمد احمد إبراهيم محمد", "password": "CS5732", "role": "faculty", "courses": [{"program": "CS", "level": "المستوى الرابع - لائحة جديدة", "code": "CSD442", "course": "Neural Networks and Deep Learning", "hours": 2}, {"program": "AI", "level": "المستوى الثالث", "code": "ADS323", "course": "Neural Network and Deep Learning", "hours": 2}, {"program": "AI", "level": "المستوى الرابع", "code": "ADS422", "course": "Computer vision", "hours": 2}]}, "osama.farouk": {"name": "د. أسامة فاروق", "password": "CS2255", "role": "faculty", "courses": [{"program": "Software", "level": "المستوى الأول", "code": "ISC102", "course": "Multimedia", "hours": 4}, {"program": "AI", "level": "المستوى الأول", "code": "AIS120", "course": "Data Structure", "hours": 2}]}, "sara.ibrahim": {"name": "د. سارة إبراهيم", "password": "CS6597", "role": "faculty", "courses": [{"program": "Software", "level": "المستوى الأول", "code": "ISC201", "course": "System Analysis & Design", "hours": 4}]}, "mohamed.abdallah": {"name": "أ.د. محمد عبدالله", "password": "CS5950", "role": "faculty", "courses": [{"program": "AI", "level": "المستوى الأول", "code": "AIS121", "course": "Introduction to Data sceience and Analytics", "hours": 2}, {"program": "AI", "level": "المستوى الثالث", "code": "ADS321", "course": "Big Data Analysis", "hours": 2}, {"program": "AI", "level": "المستوى الرابع", "code": "ADS421", "course": "Selected topics at Data Science", "hours": 2}]}, "mohamed.elsharkawy": {"name": "أ.د. محمد الشرقاوي", "password": "CS2095", "role": "faculty", "courses": [{"program": "AI", "level": "المستوى الثاني", "code": "AIS220", "course": "System Analysis and Design", "hours": 2}, {"program": "AI", "level": "المستوى الثالث", "code": "ADS320", "course": "Cyber Security", "hours": 2}]}, "hossam.refaat": {"name": "د. حسام رفعت", "password": "CS5173", "role": "faculty", "courses": [{"program": "AI", "level": "المستوى الثاني", "code": "AIS221", "course": "Information Retrieval", "hours": 2}]}, "amal.elnosany": {"name": "د. أمل النوساني", "password": "CS5178", "role": "faculty", "courses": [{"program": "AI", "level": "المستوى الثالث", "code": "ADS322", "course": "Data Mining", "hours": 2}]}, "mai.abdrabou": {"name": "د. مي عبد ربه", "password": "CS7967", "role": "faculty", "courses": [{"program": "AI", "level": "المستوى الرابع", "code": "ADS420", "course": "Web and social media analytics", "hours": 2}, {"program": "AI", "level": "المستوى الرابع", "code": "-", "course": "Elective Course", "hours": 2}]}, "admin": {"name": "مدير النظام / رئيس القسم", "password": "Admin@2027", "role": "admin", "courses": [{"instructor": "د. جهاد محمد طاهر محمد كامل", "program": "CS", "level": "المستوى الأول - لائحة جديدة", "code": "CSD101", "course": "Digital Logic Design", "hours": 2}, {"instructor": "د. جهاد محمد طاهر محمد كامل", "program": "CS", "level": "المستوى الأول - لائحة جديدة", "code": "CSD101", "course": "Digital Logic Design", "hours": 2}, {"instructor": "د. أمير عبد العزيز العف", "program": "CS", "level": "المستوى الأول - لائحة جديدة", "code": "CSD101", "course": "Digital Logic Design", "hours": 2}, {"instructor": "د/ أميرة سيد إبراهيم محمد احمد", "program": "CS", "level": "المستوى الأول - لائحة جديدة", "code": "CSD106", "course": "Fundamentals of Programming", "hours": 2}, {"instructor": "أ.م.د/ مروة فكري محمد عبد الله", "program": "CS", "level": "المستوى الأول - لائحة جديدة", "code": "CSD106", "course": "Fundamentals of Programming", "hours": 2}, {"instructor": "أ.م.د/ مجدي شيبوب على محمود", "program": "CS", "level": "المستوى الأول - لائحة جديدة", "code": "CSD106", "course": "Fundamentals of Programming", "hours": 2}, {"instructor": "د/ صفا عبد العزيز احمد", "program": "CS", "level": "المستوى الثاني - لائحة جديدة", "code": "CSD230", "course": "Analysis of algorithms", "hours": 2}, {"instructor": "د. إسماعيل محمد إسماعيل", "program": "CS", "level": "المستوى الثاني - لائحة جديدة", "code": "CSD230", "course": "Analysis of algorithms", "hours": 2}, {"instructor": "د. إسماعيل محمد إسماعيل", "program": "CS", "level": "المستوى الثالث - لائحة جديدة", "code": "CSD336", "course": "Theory and Design of Compilers", "hours": 2}, {"instructor": "د. ريهام امين احمد على", "program": "CS", "level": "المستوى الثالث - لائحة جديدة", "code": "CSD337", "course": "Computer Graphics", "hours": 2}, {"instructor": "د. أمير عبد العزيز العف", "program": "CS", "level": "المستوى الثالث - لائحة جديدة", "code": "CSD338", "course": "Introduction to Computer Networks", "hours": 2}, {"instructor": "أ.د/ محمد خميس أبو السعود", "program": "CS", "level": "المستوى الثالث - لائحة جديدة", "code": "CSD341", "course": "Software Engineering", "hours": 2}, {"instructor": "د. ريهام امين احمد على", "program": "CS", "level": "المستوى الثالث - لائحة جديدة", "code": "CSD340", "course": "Simulation and Modeling", "hours": 2}, {"instructor": "د/ هند شعبان حسين أحمد", "program": "CS", "level": "المستوى الثالث - لائحة جديدة", "code": "CSD342", "course": "  Advanced Programming Languages", "hours": 2}, {"instructor": "أ.د/ حسن المهدى الوصيف", "program": "CS", "level": "المستوى الرابع - لائحة جديدة", "code": "CSD451", "course": "Computer and Network Security", "hours": 2}, {"instructor": "د. سماح أحمد زكريا السيد شحاته", "program": "CS", "level": "المستوى الرابع - لائحة جديدة", "code": "CSD447", "course": "Cloud Computing", "hours": 2}, {"instructor": "أ.م.د/ محمد احمد إبراهيم محمد", "program": "CS", "level": "المستوى الرابع - لائحة جديدة", "code": "CSD442", "course": "Neural Networks and Deep Learning", "hours": 2}, {"instructor": "د. سماح أحمد زكريا السيد شحاته", "program": "CS", "level": "المستوى الرابع - لائحة جديدة", "code": "CSD446", "course": "Elective Course (6)  - Optimization Methods", "hours": 2}, {"instructor": "د. جهاد محمد طاهر محمد كامل", "program": "Software", "level": "المستوى الأول", "code": "UNI113", "course": "Societal Issues", "hours": 4}, {"instructor": "د/ أميرة سيد إبراهيم محمد احمد", "program": "Software", "level": "المستوى الأول", "code": "CSC103", "course": "Programming Principles", "hours": 2}, {"instructor": "أ.م.د/ مجدي شيبوب على محمود", "program": "Software", "level": "المستوى الأول", "code": "CSC103", "course": "Programming Principles", "hours": 2}, {"instructor": "د. أسامة فاروق", "program": "Software", "level": "المستوى الأول", "code": "ISC102", "course": "Multimedia", "hours": 4}, {"instructor": "د. سماح أحمد زكريا السيد شحاته", "program": "Software", "level": "المستوى الأول", "code": "CSC202", "course": "Computer Organization & Architecture", "hours": 2}, {"instructor": "أ.م.د/ مجدي شيبوب على محمود", "program": "Software", "level": "المستوى الأول", "code": "CSC202", "course": "Computer Organization & Architecture", "hours": 2}, {"instructor": "د. سارة إبراهيم", "program": "Software", "level": "المستوى الأول", "code": "ISC201", "course": "System Analysis & Design", "hours": 4}, {"instructor": "أ.م.د/ مروة فكري محمد عبد الله", "program": "Software", "level": "المستوى الثاني", "code": "SEN202", "course": "Software Engineering II", "hours": 4}, {"instructor": "د/ صفا عبد العزيز احمد", "program": "Software", "level": "المستوى الثاني", "code": "SEN203", "course": "Software Project Management", "hours": 4}, {"instructor": "د/ صفا عبد العزيز احمد", "program": "Software", "level": "المستوى الثاني", "code": "CSC204", "course": "Algorithm Analysis & Design", "hours": 2}, {"instructor": "د. إسماعيل محمد إسماعيل", "program": "Software", "level": "المستوى الثاني", "code": "CSC204", "course": "Algorithm Analysis & Design", "hours": 2}, {"instructor": "د. إسماعيل محمد إسماعيل", "program": "Software", "level": "المستوى الثاني", "code": "CSC206", "course": "Compiler Design", "hours": 4}, {"instructor": "د/ هند شعبان حسين أحمد", "program": "Software", "level": "المستوى الثاني", "code": "CSC401", "course": "Advanced Programming & Dynamic Languages", "hours": 4}, {"instructor": "د. أمير عبد العزيز العف", "program": "Software", "level": "المستوى الثاني", "code": "CSC303", "course": "Operating Systems", "hours": 4}, {"instructor": "أ.د/ محمد خميس أبو السعود", "program": "Software", "level": "المستوى الثالث", "code": "SEN302", "course": "Software Requirements Engineering", "hours": 2}, {"instructor": "د. إسماعيل محمد إسماعيل", "program": "Software", "level": "المستوى الثالث", "code": "SEN303", "course": "Human Computer Interaction", "hours": 2}, {"instructor": "أ.د/ محمد خميس أبو السعود", "program": "Software", "level": "المستوى الثالث", "code": "CSC304", "course": "Parallel Programming", "hours": 2}, {"instructor": "د. ريهام امين احمد على", "program": "Software", "level": "المستوى الثالث", "code": "CSC305", "course": "Simulation and modeling", "hours": 2}, {"instructor": "د. ريهام امين احمد على", "program": "Software", "level": "المستوى الثالث", "code": "CSC310", "course": "Minor Elective- Advanced Database", "hours": 2}, {"instructor": "أ.م.د/ مروة فكري محمد عبد الله", "program": "Software", "level": "المستوى الثالث", "code": "SEN304", "course": "Major Elective -Verification and validation", "hours": 2}, {"instructor": "د/ أميرة سيد إبراهيم محمد احمد", "program": "Software", "level": "المستوى الرابع", "code": "SEN402", "course": "Software Component & Design Pattern", "hours": 2}, {"instructor": "أ.د/ محمد خميس أبو السعود", "program": "Software", "level": "المستوى الرابع", "code": "SEN406", "course": "Major Elective- Security in Software Engineering", "hours": 2}, {"instructor": "د. جهاد محمد طاهر محمد كامل", "program": "Software", "level": "المستوى الرابع", "code": "CSC404", "course": "minor elective -DISTRIBUTED SYSTEMS", "hours": 2}, {"instructor": "أ.م.د/ مروة فكري محمد عبد الله", "program": "Software", "level": "المستوى الرابع", "code": "CSC405", "course": "Major Elective - Formal Methods in Software Engineering", "hours": 2}, {"instructor": "د. أسامة فاروق", "program": "AI", "level": "المستوى الأول", "code": "AIS120", "course": "Data Structure", "hours": 2}, {"instructor": "غير محدد", "program": "AI", "level": "المستوى الأول", "code": "ABS120", "course": "Probablity and statistics-1", "hours": 2}, {"instructor": "د. سماح أحمد زكريا السيد شحاته", "program": "AI", "level": "المستوى الأول", "code": "ACS120", "course": "Objected Oriented Programming", "hours": 2}, {"instructor": "د/ هند شعبان حسين أحمد", "program": "AI", "level": "المستوى الأول", "code": "ACS120", "course": "Objected Oriented Programming", "hours": 2}, {"instructor": "غير محدد", "program": "AI", "level": "المستوى الأول", "code": "ABS121", "course": "Linear Algebra", "hours": 2}, {"instructor": "أ.د. محمد عبدالله", "program": "AI", "level": "المستوى الأول", "code": "AIS121", "course": "Introduction to Data sceience and Analytics", "hours": 2}, {"instructor": "أ.د/ حسن المهدى الوصيف", "program": "AI", "level": "المستوى الأول", "code": "ADS120", "course": "Logic Circuits", "hours": 2}, {"instructor": "د. جهاد محمد طاهر محمد كامل", "program": "AI", "level": "المستوى الأول", "code": "ADS120", "course": "Logic Circuits", "hours": 2}, {"instructor": "علوم أساسية", "program": "AI", "level": "المستوى الأول", "code": "-", "course": "قضايا مجتمعية", "hours": 2}, {"instructor": "أ.د. محمد الشرقاوي", "program": "AI", "level": "المستوى الثاني", "code": "AIS220", "course": "System Analysis and Design", "hours": 2}, {"instructor": "د/ صفا عبد العزيز احمد", "program": "AI", "level": "المستوى الثاني", "code": "ACS220", "course": "Analysis and Design of Algorithms", "hours": 2}, {"instructor": "د. أمير عبد العزيز العف", "program": "AI", "level": "المستوى الثاني", "code": "ACS221", "course": "Operating Systems", "hours": 2}, {"instructor": "د. حسام رفعت", "program": "AI", "level": "المستوى الثاني", "code": "AIS221", "course": "Information Retrieval", "hours": 2}, {"instructor": "أ.د/ محمد خميس أبو السعود", "program": "AI", "level": "المستوى الثاني", "code": "ACS222", "course": "Artificial Intelligence", "hours": 2}, {"instructor": "غير محدد", "program": "AI", "level": "المستوى الثاني", "code": "ABS220", "course": "Operation Research", "hours": 2}, {"instructor": "أ.د. محمد الشرقاوي", "program": "AI", "level": "المستوى الثالث", "code": "ADS320", "course": "Cyber Security", "hours": 2}, {"instructor": "أ.د. محمد عبدالله", "program": "AI", "level": "المستوى الثالث", "code": "ADS321", "course": "Big Data Analysis", "hours": 2}, {"instructor": "د. أمل النوساني", "program": "AI", "level": "المستوى الثالث", "code": "ADS322", "course": "Data Mining", "hours": 2}, {"instructor": "أ.م.د/ محمد احمد إبراهيم محمد", "program": "AI", "level": "المستوى الثالث", "code": "ADS323", "course": "Neural Network and Deep Learning", "hours": 2}, {"instructor": "د. سماح أحمد زكريا السيد شحاته", "program": "AI", "level": "المستوى الثالث", "code": "ADS324", "course": "Internet of things", "hours": 2}, {"instructor": "د. ريهام امين احمد على", "program": "AI", "level": "المستوى الثالث", "code": "ADS324", "course": "Internet of things", "hours": 2}, {"instructor": "أ.د/ محمد خميس أبو السعود", "program": "AI", "level": "المستوى الثالث", "code": "ADS336", "course": "Soft Computing", "hours": 2}, {"instructor": "د. مي عبد ربه", "program": "AI", "level": "المستوى الرابع", "code": "ADS420", "course": "Web and social media analytics", "hours": 2}, {"instructor": "أ.م.د/ محمد احمد إبراهيم محمد", "program": "AI", "level": "المستوى الرابع", "code": "ADS422", "course": "Computer vision", "hours": 2}, {"instructor": "أ.د. محمد عبدالله", "program": "AI", "level": "المستوى الرابع", "code": "ADS421", "course": "Selected topics at Data Science", "hours": 2}, {"instructor": "د/ أميرة سيد إبراهيم محمد احمد", "program": "AI", "level": "المستوى الرابع", "code": "ADS423", "course": "Selected topics at Artificial Intelligence", "hours": 2}, {"instructor": "د. مي عبد ربه", "program": "AI", "level": "المستوى الرابع", "code": "-", "course": "Elective Course", "hours": 2}, {"instructor": "أ.د/ حسن المهدى الوصيف", "program": "Cyber", "level": "المستوى الثاني", "code": "CIS206", "course": "IoT", "hours": 4}, {"instructor": "أ.م.د/ مجدي شيبوب على محمود", "program": "Cyber", "level": "المستوى الثاني", "code": "CIS201", "course": "Computer Organization and Architecture", "hours": 4}]}};
+    let currentUser = null;
+    let currentProgramFilter = 'ALL';
+
+    function togglePassword() {
+      const pwd = document.getElementById('password');
+      const btn = document.querySelector('.toggle-pwd');
+      if (pwd.type === 'password') {
+        pwd.type = 'text';
+        btn.textContent = 'إخفاء';
+      } else {
+        pwd.type = 'password';
+        btn.textContent = 'إظهار';
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('username').value.trim().toLowerCase();
+      const p = document.getElementById('password').value.trim();
+      const err = document.getElementById('errorMsg');
+
+      if (USERS[u] && USERS[u].password === p) {
+        err.style.display = 'none';
+        currentUser = USERS[u];
+        currentProgramFilter = 'ALL';
+        document.getElementById('searchInput').value = '';
+        showDashboard();
+      } else {
+        err.style.display = 'block';
+      }
+    }
+
+    function showDashboard() {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('dashboardView').style.display = 'flex';
+      document.getElementById('facultyName').textContent = currentUser.name;
+      document.getElementById('roleLabel').textContent = currentUser.role === 'admin' ? 'لوحة الإدارة الشاملة' : 'عضو هيئة التدريس';
+
+      // Reset pills
+      document.querySelectorAll('.pill').forEach((btn, i) => btn.classList.toggle('active', i === 0));
+
+      // Header
+      const headerRow = document.getElementById('tableHeader');
+      if (currentUser.role === 'admin') {
+        headerRow.innerHTML = `
+          <th>م</th>
+          <th>البرنامج</th>
+          <th>المستوى / اللائحة</th>
+          <th style="text-align:center;">كود المقرر</th>
+          <th>اسم المقرر</th>
+          <th>عضو هيئة التدريس</th>
+          <th style="text-align:center;">عدد الساعات</th>
+        `;
+      } else {
+        headerRow.innerHTML = `
+          <th>م</th>
+          <th>البرنامج</th>
+          <th>المستوى / اللائحة</th>
+          <th style="text-align:center;">كود المقرر</th>
+          <th>اسم المقرر</th>
+          <th style="text-align:center;">عدد الساعات</th>
+        `;
+      }
+
+      renderTable();
+    }
+
+    function setProgramFilter(prog, btn) {
+      currentProgramFilter = prog;
+      document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTable();
+    }
+
+    function renderTable() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = currentUser.courses.filter(c => {
+        const matchProg = currentProgramFilter === 'ALL' || c.program === currentProgramFilter;
+        const matchQuery = !query ||
+          c.course.toLowerCase().includes(query) ||
+          c.code.toLowerCase().includes(query) ||
+          c.level.toLowerCase().includes(query) ||
+          (c.instructor && c.instructor.toLowerCase().includes(query));
+        return matchProg && matchQuery;
+      });
+
+      // Update stats
+      document.getElementById('statCourses').textContent = filtered.length;
+      document.getElementById('statHours').textContent = filtered.reduce((s, c) => s + c.hours, 0);
+      const progs = [...new Set(filtered.map(c => c.program))];
+      document.getElementById('statPrograms').textContent = progs.length ? progs.join(' • ') : '-';
+
+      const tbody = document.getElementById('scheduleBody');
+      if (filtered.length === 0) {
+        const cols = currentUser.role === 'admin' ? 7 : 6;
+        tbody.innerHTML = `<tr><td colspan="${cols}" style="text-align:center; padding:28px; color:#64748b;">لا توجد مقررات مطابقة للبحث.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((c, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><span class="badge badge-${c.program}">${c.program}</span></td>
+          <td>${c.level}</td>
+          <td class="code-cell">${c.code}</td>
+          <td style="font-weight:600;">${c.course}</td>
+          ${currentUser.role === 'admin' ? `<td>${c.instructor}</td>` : ''}
+          <td class="hours-cell">${c.hours}</td>
+        </tr>
+      `).join('');
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      document.getElementById('dashboardView').style.display = 'none';
+      document.getElementById('loginView').style.display = 'flex';
+    }
+  </script>
+</body>
+</html>
