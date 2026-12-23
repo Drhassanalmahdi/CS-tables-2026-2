@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم رئيس القسم | الجداول الدراسية 2026-2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #1e3a5f; --primary-dark: #0f233d; --accent: #0ea5e9;
+      --success: #10b981; --danger: #ef4444; --warning: #f59e0b; --purple: #8b5cf6;
+      --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --muted: #64748b; --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    .sidebar { width: 270px; background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 100%); color: #fff; display: flex; flex-direction: column; padding: 24px 16px; position: fixed; top: 0; right: 0; bottom: 0; z-index: 100; }
+    .brand { text-align: center; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 20px; }
+    .brand-icon { width: 54px; height: 54px; margin: 0 auto 10px; border-radius: 16px; background: linear-gradient(135deg, var(--accent), #38bdf8); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; }
+    .brand h2 { font-size: 1.08rem; font-weight: 800; }
+    .brand p { font-size: 0.82rem; opacity: 0.8; }
+    .nav-btn { width: 100%; padding: 12px 16px; margin-bottom: 8px; border: none; border-radius: 12px; background: transparent; color: rgba(255,255,255,0.84); font-family: inherit; font-size: 0.94rem; font-weight: 700; text-align: right; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.2s; }
+    .nav-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .nav-btn.active { background: var(--accent); color: #fff; }
+    .sidebar-footer { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); font-size: 0.8rem; text-align: center; }
+    .sidebar-footer a { color: #38bdf8; text-decoration: none; font-weight: 700; }
+
+    .main { margin-right: 270px; flex: 1; padding: 26px 30px; width: calc(100% - 270px); }
+    .page-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; }
+    .page-header h1 { font-size: 1.48rem; font-weight: 800; color: var(--primary); }
+    .page-header p { font-size: 0.9rem; color: var(--muted); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .kpi-card { background: var(--card); border-radius: 16px; padding: 18px 20px; border: 1px solid var(--border); border-top: 4px solid var(--accent); }
+    .kpi-card.green { border-top-color: var(--success); }
+    .kpi-card.purple { border-top-color: var(--purple); }
+    .kpi-card.amber { border-top-color: var(--warning); }
+    .kpi-label { font-size: 0.86rem; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .kpi-value { font-size: 1.75rem; font-weight: 800; color: var(--primary); }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; margin-bottom: 22px; }
+    .card { background: var(--card); border-radius: 16px; padding: 22px; border: 1px solid var(--border); margin-bottom: 22px; box-shadow: 0 4px 12px rgba(15,23,42,0.04); }
+    .card-title { font-size: 1.05rem; font-weight: 800; color: var(--primary); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .chart-box { position: relative; height: 290px; width: 100%; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, input[type="text"], input[type="number"], input[type="password"] { padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border); font-family: inherit; font-size: 0.9rem; background: #fff; color: var(--text); outline: none; }
+    select:focus, input:focus { border-color: var(--accent); }
+
+    .btn { padding: 9px 15px; border: none; border-radius: 10px; font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: #fff; }
+    .btn:hover { opacity: 0.92; }
+    .btn-excel { background: #15803d; }
+    .btn-pdf { background: #b91c1c; }
+    .btn-primary { background: var(--primary); }
+    .btn-accent { background: var(--accent); }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); padding: 6px 10px; font-size: 0.8rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: right; }
+    thead { background: var(--primary); color: #fff; }
+    th { padding: 12px 12px; font-size: 0.86rem; white-space: nowrap; }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem; vertical-align: middle; }
+    tbody tr:hover { background: #f8fafc; }
+    .code-cell { font-family: Consolas, monospace; font-weight: 700; color: var(--primary); text-align: center; direction: ltr; }
+    .center { text-align: center; font-weight: 700; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+    .badge-CS { background: #dbeafe; color: #1e40af; }
+    .badge-Software { background: #dcfce7; color: #166534; }
+    .badge-AI { background: #f3e8ff; color: #6b21a8; }
+    .badge-Cyber { background: #ffedd5; color: #9a3412; }
+
+    .edit-input { width: 100%; min-width: 110px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 0.86rem; }
+    .edit-input-sm { width: 70px; text-align: center; }
+
+    .sync-banner { background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 14px; padding: 16px 20px; margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .sync-status { font-size: 0.9rem; font-weight: 700; color: var(--primary); }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .export-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+    .export-box { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 14px; padding: 18px; }
+    .export-box h3 { font-size: 1rem; color: var(--primary); margin-bottom: 6px; }
+    .export-box p { font-size: 0.84rem; color: var(--muted); margin-bottom: 12px; }
+    .export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Modal */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+    .modal-bg.open { display: flex; }
+    .modal-card { background: #fff; border-radius: 16px; padding: 26px; width: 100%; max-width: 480px; }
+    .modal-card h3 { color: var(--primary); margin-bottom: 12px; }
+    .modal-field { margin-bottom: 12px; }
+    .modal-field label { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 4px; }
+    .modal-field input { width: 100%; direction: ltr; text-align: left; }
+
+    #printArea { display: none; }
+    @media print {
+      body { background: #fff; display: block; }
+      .sidebar, .main, .modal-bg { display: none !important; }
+      #printArea { display: block !important; padding: 10px; direction: rtl; font-family: 'Cairo', sans-serif; }
+      .print-section { page-break-after: always; margin-bottom: 24px; }
+      .print-section:last-child { page-break-after: auto; }
+      .print-header { text-align: center; border-bottom: 2px solid #1e3a5f; padding-bottom: 8px; margin-bottom: 12px; }
+      .print-meta { display: flex; justify-content: space-between; background: #f1f5f9; padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; font-weight: 700; font-size: 0.88rem; }
+      #printArea table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+      #printArea th { background: #1e3a5f !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 7px; border: 1px solid #cbd5e1; }
+      #printArea td { padding: 6px 8px; border: 1px solid #cbd5e1; }
+    }
+    @media (max-width: 900px) {
+      .sidebar { width: 100%; position: relative; height: auto; }
+      .main { margin-right: 0; width: 100%; padding: 16px; }
+      body { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">CS</div>
+      <h2>لوحة تحكم رئيس القسم</h2>
+      <p>قسم علوم الحاسب | 2026-2027</p>
+    </div>
+    <button class="nav-btn active" onclick="switchTab('overview', this)">📊 نظرة عامة وإحصائيات</button>
+    <button class="nav-btn" onclick="switchTab('editor', this)">✏️ تعديل الجداول (مربوط بالـ Staff)</button>
+    <button class="nav-btn" onclick="switchTab('programs', this)">📚 جداول البرامج</button>
+    <button class="nav-btn" onclick="switchTab('faculty', this)">👨‍🏫 جداول أعضاء التدريس</button>
+    <button class="nav-btn" onclick="switchTab('exports', this)">📥 مركز التصدير الشامل</button>
+
+    <div class="sidebar-footer">
+      <a href="./index.html" target="_blank">🔗 فتح بوابة أعضاء التدريس (Staff)</a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ==================== TAB 1: OVERVIEW ==================== -->
+    <section id="tab-overview" class="tab-section active">
+      <div class="page-header">
+        <div>
+          <h1>الإحصائيات والرسوم البيانية</h1>
+          <p>تتحدث تلقائياً وفوراً مع أي تعديل في الجداول</p>
+        </div>
+        <div class="toolbar-group">
+          <label style="font-weight:700; font-size:0.9rem;">عرض إحصائيات:</label>
+          <select id="statsProgramSelect" onchange="updateOverviewStats()"></select>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">إجمالي المقررات (الشُعب)</div><div class="kpi-value" id="kpiCourses">0</div></div>
+        <div class="kpi-card green"><div class="kpi-label">إجمالي الساعات التدريسية</div><div class="kpi-value" id="kpiHours">0</div></div>
+        <div class="kpi-card purple"><div class="kpi-label">عدد أعضاء هيئة التدريس</div><div class="kpi-value" id="kpiFaculty">0</div></div>
+        <div class="kpi-card amber"><div class="kpi-label">مقررات غير محددة الأستاذ</div><div class="kpi-value" id="kpiUnassigned">0</div></div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-title"><span id="chart1Title">توزيع الساعات حسب البرامج</span></div>
+          <div class="chart-box"><canvas id="chartPrograms"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">توزيع المقررات حسب المستوى الدراسي</div>
+          <div class="chart-box"><canvas id="chartLevels"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">النصاب التدريسي لأعضاء هيئة التدريس (إجمالي الساعات)</div>
+        <div class="chart-box" style="height: 350px;"><canvas id="chartFaculty"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LIVE EDITOR ==================== -->
+    <section id="tab-editor" class="tab-section">
+      <div class="page-header">
+        <div>
+          <h1>تعديل الجداول الدراسية ومزامنتها</h1>
+          <p>اختر البرنامج وعدّل أستاذ المادة أو بيانات الصف مباشرة، ثم احفظ لتسمّع التعديلات فوراً في صفحة الـ Staff</p>
+        </div>
+      </div>
+
+      <div class="sync-banner">
+        <div class="sync-status" id="syncStatus">ℹ️ جاهز للتعديل. التعديلات تُحفظ محلياً فوراً، ويمكن نشرها على GitHub بضغطة زر.</div>
+        <div class="toolbar-group">
+          <button class="btn btn-primary" onclick="openGithubModal()">⚙️ إعدادات GitHub</button>
+          <button class="btn btn-success" onclick="pushToGithub()">☁️ حفظ ونشر على GitHub (للجميع)</button>
+          <button class="btn btn-accent" onclick="downloadDataJson()">💾 تحميل data.json</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <select id="editProgSelect" onchange="renderEditorTable()"></select>
+            <input type="text" id="editSearch" placeholder="بحث بالمقرر أو الكود أو الدكتور..." oninput="renderEditorTable()" />
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-primary" onclick="addNewCourseRow()">➕ إضافة مقرر جديد</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>م</th>
+                <th>البرنامج</th>
+                <th>المستوى / اللائحة</th>
+                <th>كود المقرر</th>
+                <th>اسم المقرر</th>
+                <th>عضو هيئة التدريس</th>
+                <th>الساعات</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="editorTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PROGRAMS ==================== -->
+    <section id="tab-programs" class="tab-section">
+      <div class="page-header">
+        <div>
+          <h1>جداول البرامج الدراسية</h1>
+          <p>استعراض وتصدير جدول أي برنامج بالكامل أو جميع البرامج</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <select id="progSelect" onchange="renderProgramTable()"></select>
+            <input type="text" id="progSearch" placeholder="بحث باسم المقرر أو الدكتور..." oninput="renderProgramTable()" />
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-excel" onclick="exportSelectedProgramExcel()">📗 تصدير البرنامج Excel</button>
+            <button class="btn btn-pdf" onclick="exportSelectedProgramPDF()">📕 تصدير البرنامج PDF</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>م</th><th>البرنامج</th><th>المستوى / اللائحة</th><th class="center">كود المقرر</th><th>اسم المقرر</th><th>عضو هيئة التدريس</th><th class="center">الساعات</th></tr>
+            </thead>
+            <tbody id="progTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: FACULTY ==================== -->
+    <section id="tab-faculty" class="tab-section">
+      <div class="page-header">
+        <div>
+          <h1>جداول أعضاء هيئة التدريس</h1>
+          <p>عرض جدول عضو هيئة تدريس محدد وتصديره بصيغة Excel أو PDF</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-group"><select id="facultySelect" onchange="renderFacultyTable()"></select></div>
+          <div class="toolbar-group">
+            <button class="btn btn-excel" onclick="exportSelectedFacultyExcel()">📗 تصدير جدول الدكتور Excel</button>
+            <button class="btn btn-pdf" onclick="exportSelectedFacultyPDF()">📕 تصدير جدول الدكتور PDF</button>
+          </div>
+        </div>
+        <div class="kpi-grid" style="margin-bottom: 16px;">
+          <div class="kpi-card"><div class="kpi-label">عدد المقررات</div><div class="kpi-value" id="facKpiCourses">0</div></div>
+          <div class="kpi-card green"><div class="kpi-label">إجمالي الساعات</div><div class="kpi-value" id="facKpiHours">0</div></div>
+          <div class="kpi-card purple"><div class="kpi-label">البرامج المشارك بها</div><div class="kpi-value" id="facKpiPrograms" style="font-size:1.15rem; margin-top:8px;">-</div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>م</th><th>البرنامج</th><th>المستوى / اللائحة</th><th class="center">كود المقرر</th><th>اسم المقرر</th><th class="center">الساعات</th></tr>
+            </thead>
+            <tbody id="facTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: EXPORTS ==================== -->
+    <section id="tab-exports" class="tab-section">
+      <div class="page-header">
+        <div>
+          <h1>مركز التصدير الشامل (Excel & PDF)</h1>
+          <p>تصدير كافة الجداول (بعد أحدث التعديلات) بضغطة زر واحدة</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="export-grid">
+          <div class="export-box">
+            <h3>📚 جميع البرامج الدراسية</h3>
+            <p>ملف Excel مقسم لشيت لكل برنامج + شيت مجمع، أو PDF بصفحة لكل برنامج.</p>
+            <div class="export-actions">
+              <button class="btn btn-excel" onclick="exportAllProgramsExcel()">📗 كل البرامج Excel</button>
+              <button class="btn btn-pdf" onclick="exportAllProgramsPDF()">📕 كل البرامج PDF</button>
+            </div>
+          </div>
+          <div class="export-box">
+            <h3>👨‍🏫 جميع أعضاء هيئة التدريس</h3>
+            <p>ملف Excel بشيت لكل دكتور + ملخص، أو PDF بصفحة مستقلة لكل دكتور.</p>
+            <div class="export-actions">
+              <button class="btn btn-excel" onclick="exportAllFacultyExcel()">📗 كل الأعضاء Excel</button>
+              <button class="btn btn-pdf" onclick="exportAllFacultyPDF()">📕 كل الأعضاء PDF</button>
+            </div>
+          </div>
+          <div class="export-box">
+            <h3>📊 ملخص النصاب التدريسي</h3>
+            <p>جدول ملخص بساعات كل عضو هيئة تدريس في كل برنامج والإجمالي.</p>
+            <div class="export-actions">
+              <button class="btn btn-excel" onclick="exportSummaryExcel()">📗 الملخص Excel</button>
+              <button class="btn btn-pdf" onclick="exportSummaryPDF()">📕 الملخص PDF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- GitHub Settings Modal -->
+  <div id="githubModal" class="modal-bg">
+    <div class="modal-card">
+      <h3>⚙️ ربط الحفظ المباشر مع GitHub</h3>
+      <p style="font-size:0.84rem; color:#64748b; margin-bottom:14px;">أدخل بيانات المستودع (Repo) ورمز الوصول (Personal Access Token) مرة واحدة فقط ليتم تحديث ملف <code>data.json</code> مباشرة على GitHub عند الضغط على حفظ.</p>
+      <div class="modal-field"><label>اسم المستخدم على GitHub (Owner)</label><input type="text" id="ghOwner" placeholder="example: myusername" /></div>
+      <div class="modal-field"><label>اسم المستودع (Repository Name)</label><input type="text" id="ghRepo" placeholder="example: cs-schedules" /></div>
+      <div class="modal-field"><label>الفرع (Branch)</label><input type="text" id="ghBranch" value="main" /></div>
+      <div class="modal-field"><label>GitHub Personal Access Token (صلاحية Contents: Read & Write)</label><input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx" /></div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+        <button class="btn btn-primary" onclick="saveGithubSettings()">حفظ الإعدادات</button>
+        <button class="btn btn-danger" onclick="closeGithubModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instructor Datalist for fast editing -->
+  <datalist id="facultyDatalist"></datalist>
+  <div id="printArea"></div>
+
+  <script>
+    const FALLBACK_DATA = {
+  "lastUpdated": "2026-12-23",
+  "users": {
+    "jihad.taher": {
+      "name": "د. جهاد محمد طاهر محمد كامل",
+      "password": "CS2774",
+      "role": "faculty"
+    },
+    "amir.elaf": {
+      "name": "د. أمير عبد العزيز العف",
+      "password": "CS8603",
+      "role": "faculty"
+    },
+    "amira.sayed": {
+      "name": "د/ أميرة سيد إبراهيم محمد احمد",
+      "password": "CS2303",
+      "role": "faculty"
+    },
+    "marwa.fekry": {
+      "name": "أ.م.د/ مروة فكري محمد عبد الله",
+      "password": "CS1222",
+      "role": "faculty"
+    },
+    "magdy.shayboub": {
+      "name": "أ.م.د/ مجدي شيبوب على محمود",
+      "password": "CS6283",
+      "role": "faculty"
+    },
+    "safa.abdelaziz": {
+      "name": "د/ صفا عبد العزيز احمد",
+      "password": "CS7653",
+      "role": "faculty"
+    },
+    "ismail.mohamed": {
+      "name": "د. إسماعيل محمد إسماعيل",
+      "password": "CS4006",
+      "role": "faculty"
+    },
+    "reham.amin": {
+      "name": "د. ريهام امين احمد على",
+      "password": "CS7533",
+      "role": "faculty"
+    },
+    "mohamed.khamis": {
+      "name": "أ.د/ محمد خميس أبو السعود",
+      "password": "CS3950",
+      "role": "faculty"
+    },
+    "hend.shaaban": {
+      "name": "د/ هند شعبان حسين أحمد",
+      "password": "CS6697",
+      "role": "faculty"
+    },
+    "hassan.elwasif": {
+      "name": "أ.د/ حسن المهدى الوصيف",
+      "password": "CS3933",
+      "role": "faculty"
+    },
+    "samah.zakaria": {
+      "name": "د. سماح أحمد زكريا السيد شحاته",
+      "password": "CS5533",
+      "role": "faculty"
+    },
+    "mohamed.ibrahim": {
+      "name": "أ.م.د/ محمد احمد إبراهيم محمد",
+      "password": "CS5732",
+      "role": "faculty"
+    },
+    "osama.farouk": {
+      "name": "د. أسامة فاروق",
+      "password": "CS2255",
+      "role": "faculty"
+    },
+    "sara.ibrahim": {
+      "name": "د. سارة إبراهيم",
+      "password": "CS6597",
+      "role": "faculty"
+    },
+    "mohamed.abdallah": {
+      "name": "أ.د. محمد عبدالله",
+      "password": "CS5950",
+      "role": "faculty"
+    },
+    "mohamed.elsharkawy": {
+      "name": "أ.د. محمد الشرقاوي",
+      "password": "CS2095",
+      "role": "faculty"
+    },
+    "hossam.refaat": {
+      "name": "د. حسام رفعت",
+      "password": "CS5173",
+      "role": "faculty"
+    },
+    "amal.elnosany": {
+      "name": "د. أمل النوساني",
+      "password": "CS5178",
+      "role": "faculty"
+    },
+    "mai.abdrabou": {
+      "name": "د. مي عبد ربه",
+      "password": "CS7967",
+      "role": "faculty"
+    },
+    "admin": {
+      "name": "مدير النظام / رئيس القسم",
+      "password": "Admin@2027",
+      "role": "admin"
+    }
+  },
+  "courses": [
+    {
+      "id": 1,
+      "program": "CS",
+      "level": "المستوى الأول - لائحة جديدة",
+      "code": "CSD101",
+      "course": "Digital Logic Design",
+      "instructor": "د. جهاد محمد طاهر محمد كامل",
+      "hours": 2
+    },
+    {
+      "id": 2,
+      "program": "CS",
+      "level": "المستوى الأول - لائحة جديدة",
+      "code": "CSD101",
+      "course": "Digital Logic Design",
+      "instructor": "د. جهاد محمد طاهر محمد كامل",
+      "hours": 2
+    },
+    {
+      "id": 3,
+      "program": "CS",
+      "level": "المستوى الأول - لائحة جديدة",
+      "code": "CSD101",
+      "course": "Digital Logic Design",
+      "instructor": "د. أمير عبد العزيز العف",
+      "hours": 2
+    },
+    {
+      "id": 4,
+      "program": "CS",
+      "level": "المستوى الأول - لائحة جديدة",
+      "code": "CSD106",
+      "course": "Fundamentals of Programming",
+      "instructor": "د/ أميرة سيد إبراهيم محمد احمد",
+      "hours": 2
+    },
+    {
+      "id": 5,
+      "program": "CS",
+      "level": "المستوى الأول - لائحة جديدة",
+      "code": "CSD106",
+      "course": "Fundamentals of Programming",
+      "instructor": "أ.م.د/ مروة فكري محمد عبد الله",
+      "hours": 2
+    },
+    {
+      "id": 6,
+      "program": "CS",
+      "level": "المستوى الأول - لائحة جديدة",
+      "code": "CSD106",
+      "course": "Fundamentals of Programming",
+      "instructor": "أ.م.د/ مجدي شيبوب على محمود",
+      "hours": 2
+    },
+    {
+      "id": 7,
+      "program": "CS",
+      "level": "المستوى الثاني - لائحة جديدة",
+      "code": "CSD230",
+      "course": "Analysis of algorithms",
+      "instructor": "د/ صفا عبد العزيز احمد",
+      "hours": 2
+    },
+    {
+      "id": 8,
+      "program": "CS",
+      "level": "المستوى الثاني - لائحة جديدة",
+      "code": "CSD230",
+      "course": "Analysis of algorithms",
+      "instructor": "د. إسماعيل محمد إسماعيل",
+      "hours": 2
+    },
+    {
+      "id": 9,
+      "program": "CS",
+      "level": "المستوى الثالث - لائحة جديدة",
+      "code": "CSD336",
+      "course": "Theory and Design of Compilers",
+      "instructor": "د. إسماعيل محمد إسماعيل",
+      "hours": 2
+    },
+    {
+      "id": 10,
+      "program": "CS",
+      "level": "المستوى الثالث - لائحة جديدة",
+      "code": "CSD337",
+      "course": "Computer Graphics",
+      "instructor": "د. ريهام امين احمد على",
+      "hours": 2
+    },
+    {
+      "id": 11,
+      "program": "CS",
+      "level": "المستوى الثالث - لائحة جديدة",
+      "code": "CSD338",
+      "course": "Introduction to Computer Networks",
+      "instructor": "د. أمير عبد العزيز العف",
+      "hours": 2
+    },
+    {
+      "id": 12,
+      "program": "CS",
+      "level": "المستوى الثالث - لائحة جديدة",
+      "code": "CSD341",
+      "course": "Software Engineering",
+      "instructor": "أ.د/ محمد خميس أبو السعود",
+      "hours": 2
+    },
+    {
+      "id": 13,
+      "program": "CS",
+      "level": "المستوى الثالث - لائحة جديدة",
+      "code": "CSD340",
+      "course": "Simulation and Modeling",
+      "instructor": "د. ريهام امين احمد على",
+      "hours": 2
+    },
+    {
+      "id": 14,
+      "program": "CS",
+      "level": "المستوى الثالث - لائحة جديدة",
+      "code": "CSD342",
+      "course": "Advanced Programming Languages",
+      "instructor": "د/ هند شعبان حسين أحمد",
+      "hours": 2
+    },
+    {
+      "id": 15,
+      "program": "CS",
+      "level": "المستوى الرابع - لائحة جديدة",
+      "code": "CSD451",
+      "course": "Computer and Network Security",
+      "instructor": "أ.د/ حسن المهدى الوصيف",
+      "hours": 2
+    },
+    {
+      "id": 16,
+      "program": "CS",
+      "level": "المستوى الرابع - لائحة جديدة",
+      "code": "CSD447",
+      "course": "Cloud Computing",
+      "instructor": "د. سماح أحمد زكريا السيد شحاته",
+      "hours": 2
+    },
+    {
+      "id": 17,
+      "program": "CS",
+      "level": "المستوى الرابع - لائحة جديدة",
+      "code": "CSD442",
+      "course": "Neural Networks and Deep Learning",
+      "instructor": "أ.م.د/ محمد احمد إبراهيم محمد",
+      "hours": 2
+    },
+    {
+      "id": 18,
+      "program": "CS",
+      "level": "المستوى الرابع - لائحة جديدة",
+      "code": "CSD446",
+      "course": "Elective Course (6)  - Optimization Methods",
+      "instructor": "د. سماح أحمد زكريا السيد شحاته",
+      "hours": 2
+    },
+    {
+      "id": 19,
+      "program": "Software",
+      "level": "المستوى الأول",
+      "code": "UNI113",
+      "course": "Societal Issues",
+      "instructor": "د. جهاد محمد طاهر محمد كامل",
+      "hours": 4
+    },
+    {
+      "id": 20,
+      "program": "Software",
+      "level": "المستوى الأول",
+      "code": "MAT103",
+      "course": "Linear Algebra",
+      "instructor": "غير محدد",
+      "hours": 4
+    },
+    {
+      "id": 21,
+      "program": "Software",
+      "level": "المستوى الأول",
+      "code": "GEN101",
+      "course": "Technical Writing",
+      "instructor": "غير محدد",
+      "hours": 4
+    },
+    {
+      "id": 22,
+      "program": "Software",
+      "level": "المستوى الأول",
+      "code": "CSC103",
+      "course": "Programming Principles",
+      "instructor": "د/ أميرة سيد إبراهيم محمد احمد",
+      "hours": 2
+    },
+    {
+      "id": 23,
+      "program": "Software",
+      "level": "المستوى الأول",
+      "code": "CSC103",
+      "course": "Programming Principles",
+      "instructor": "أ.م.د/ مجدي شيبوب على محمود",
+      "hours": 2
+    },
+    {
+      "id": 24,
+      "program": "Software",
+      "level": "المستوى الأول",
+      "code": "ISC102",
+      "course": "Multimedia",
+      "instructor": "د. أسامة فاروق",
+      "hours": 4
+    },
+    {
+      "id": 25,
+      "program": "Software",
+      "level": "المستوى الأول",
+      "code": "CSC202",
+      "course": "Computer Organization & Architecture",
+      "instructor": "د. سماح أحمد زكريا السيد شحاته",
+      "hours": 2
+    },
+    {
+      "id": 26,
+      "program": "Software",
+      "level": "المستوى الأول",
+      "code": "CSC202",
+      "course": "Computer Organization & Architecture",
+      "instructor": "أ.م.د/ مجدي شيبوب على محمود",
+      "hours": 2
+    },
+    {
+      "id": 27,
+      "program": "Software",
+      "level": "المستوى الأول",
+      "code": "ISC201",
+      "course": "System Analysis & Design",
+      "instructor": "د. سارة إبراهيم",
+      "hours": 4
+    },
+    {
+      "id": 28,
+      "program": "Software",
+      "level": "المستوى الثاني",
+      "code": "SEN202",
+      "course": "Software Engineering II",
+      "instructor": "أ.م.د/ مروة فكري محمد عبد الله",
+      "hours": 4
+    },
+    {
+      "id": 29,
+      "program": "Software",
+      "level": "المستوى الثاني",
+      "code": "SEN203",
+      "course": "Software Project Management",
+      "instructor": "د/ صفا عبد العزيز احمد",
+      "hours": 4
+    },
+    {
+      "id": 30,
+      "program": "Software",
+      "level": "المستوى الثاني",
+      "code": "CSC204",
+      "course": "Algorithm Analysis & Design",
+      "instructor": "د/ صفا عبد العزيز احمد",
+      "hours": 2
+    },
+    {
+      "id": 31,
+      "program": "Software",
+      "level": "المستوى الثاني",
+      "code": "CSC204",
+      "course": "Algorithm Analysis & Design",
+      "instructor": "د. إسماعيل محمد إسماعيل",
+      "hours": 2
+    },
+    {
+      "id": 32,
+      "program": "Software",
+      "level": "المستوى الثاني",
+      "code": "CSC206",
+      "course": "Compiler Design",
+      "instructor": "د. إسماعيل محمد إسماعيل",
+      "hours": 4
+    },
+    {
+      "id": 33,
+      "program": "Software",
+      "level": "المستوى الثاني",
+      "code": "CSC401",
+      "course": "Advanced Programming & Dynamic Languages",
+      "instructor": "د/ هند شعبان حسين أحمد",
+      "hours": 4
+    },
+    {
+      "id": 34,
+      "program": "Software",
+      "level": "المستوى الثاني",
+      "code": "CSC303",
+      "course": "Operating Systems",
+      "instructor": "د. أمير عبد العزيز العف",
+      "hours": 4
+    },
+    {
+      "id": 35,
+      "program": "Software",
+      "level": "المستوى الثالث",
+      "code": "SEN302",
+      "course": "Software Requirements Engineering",
+      "instructor": "أ.د/ محمد خميس أبو السعود",
+      "hours": 2
+    },
+    {
+      "id": 36,
+      "program": "Software",
+      "level": "المستوى الثالث",
+      "code": "SEN303",
+      "course": "Human Computer Interaction",
+      "instructor": "د. إسماعيل محمد إسماعيل",
+      "hours": 2
+    },
+    {
+      "id": 37,
+      "program": "Software",
+      "level": "المستوى الثالث",
+      "code": "CSC304",
+      "course": "Parallel Programming",
+      "instructor": "أ.د/ محمد خميس أبو السعود",
+      "hours": 2
+    },
+    {
+      "id": 38,
+      "program": "Software",
+      "level": "المستوى الثالث",
+      "code": "CSC305",
+      "course": "Simulation and modeling",
+      "instructor": "د. ريهام امين احمد على",
+      "hours": 2
+    },
+    {
+      "id": 39,
+      "program": "Software",
+      "level": "المستوى الثالث",
+      "code": "CSC310",
+      "course": "Minor Elective- Advanced Database",
+      "instructor": "د. ريهام امين احمد على",
+      "hours": 2
+    },
+    {
+      "id": 40,
+      "program": "Software",
+      "level": "المستوى الثالث",
+      "code": "SEN304",
+      "course": "Major Elective -Verification and validation",
+      "instructor": "أ.م.د/ مروة فكري محمد عبد الله",
+      "hours": 2
+    },
+    {
+      "id": 41,
+      "program": "Software",
+      "level": "المستوى الرابع",
+      "code": "SEN402",
+      "course": "Software Component & Design Pattern",
+      "instructor": "د/ أميرة سيد إبراهيم محمد احمد",
+      "hours": 2
+    },
+    {
+      "id": 42,
+      "program": "Software",
+      "level": "المستوى الرابع",
+      "code": "SEN406",
+      "course": "Major Elective- Security in Software Engineering",
+      "instructor": "أ.د/ محمد خميس أبو السعود",
+      "hours": 2
+    },
+    {
+      "id": 43,
+      "program": "Software",
+      "level": "المستوى الرابع",
+      "code": "CSC404",
+      "course": "minor elective -DISTRIBUTED SYSTEMS",
+      "instructor": "د. جهاد محمد طاهر محمد كامل",
+      "hours": 2
+    },
+    {
+      "id": 44,
+      "program": "Software",
+      "level": "المستوى الرابع",
+      "code": "CSC405",
+      "course": "Major Elective - Formal Methods in Software Engineering",
+      "instructor": "أ.م.د/ مروة فكري محمد عبد الله",
+      "hours": 2
+    },
+    {
+      "id": 45,
+      "program": "AI",
+      "level": "المستوى الأول",
+      "code": "AIS120",
+      "course": "Data Structure",
+      "instructor": "د. أسامة فاروق",
+      "hours": 2
+    },
+    {
+      "id": 46,
+      "program": "AI",
+      "level": "المستوى الأول",
+      "code": "ABS120",
+      "course": "Probablity and statistics-1",
+      "instructor": "غير محدد",
+      "hours": 2
+    },
+    {
+      "id": 47,
+      "program": "AI",
+      "level": "المستوى الأول",
+      "code": "ACS120",
+      "course": "Objected Oriented Programming",
+      "instructor": "د. سماح أحمد زكريا السيد شحاته",
+      "hours": 2
+    },
+    {
+      "id": 48,
+      "program": "AI",
+      "level": "المستوى الأول",
+      "code": "ACS120",
+      "course": "Objected Oriented Programming",
+      "instructor": "د/ هند شعبان حسين أحمد",
+      "hours": 2
+    },
+    {
+      "id": 49,
+      "program": "AI",
+      "level": "المستوى الأول",
+      "code": "ABS121",
+      "course": "Linear Algebra",
+      "instructor": "غير محدد",
+      "hours": 2
+    },
+    {
+      "id": 50,
+      "program": "AI",
+      "level": "المستوى الأول",
+      "code": "AIS121",
+      "course": "Introduction to Data sceience and Analytics",
+      "instructor": "أ.د. محمد عبدالله",
+      "hours": 2
+    },
+    {
+      "id": 51,
+      "program": "AI",
+      "level": "المستوى الأول",
+      "code": "ADS120",
+      "course": "Logic Circuits",
+      "instructor": "أ.د/ حسن المهدى الوصيف",
+      "hours": 2
+    },
+    {
+      "id": 52,
+      "program": "AI",
+      "level": "المستوى الأول",
+      "code": "ADS120",
+      "course": "Logic Circuits",
+      "instructor": "د. جهاد محمد طاهر محمد كامل",
+      "hours": 2
+    },
+    {
+      "id": 53,
+      "program": "AI",
+      "level": "المستوى الأول",
+      "code": "-",
+      "course": "قضايا مجتمعية",
+      "instructor": "علوم أساسية",
+      "hours": 2
+    },
+    {
+      "id": 54,
+      "program": "AI",
+      "level": "المستوى الثاني",
+      "code": "AIS220",
+      "course": "System Analysis and Design",
+      "instructor": "أ.د. محمد الشرقاوي",
+      "hours": 2
+    },
+    {
+      "id": 55,
+      "program": "AI",
+      "level": "المستوى الثاني",
+      "code": "ACS220",
+      "course": "Analysis and Design of Algorithms",
+      "instructor": "د/ صفا عبد العزيز احمد",
+      "hours": 2
+    },
+    {
+      "id": 56,
+      "program": "AI",
+      "level": "المستوى الثاني",
+      "code": "ACS221",
+      "course": "Operating Systems",
+      "instructor": "د. أمير عبد العزيز العف",
+      "hours": 2
+    },
+    {
+      "id": 57,
+      "program": "AI",
+      "level": "المستوى الثاني",
+      "code": "AIS221",
+      "course": "Information Retrieval",
+      "instructor": "د. حسام رفعت",
+      "hours": 2
+    },
+    {
+      "id": 58,
+      "program": "AI",
+      "level": "المستوى الثاني",
+      "code": "ACS222",
+      "course": "Artificial Intelligence",
+      "instructor": "أ.د/ محمد خميس أبو السعود",
+      "hours": 2
+    },
+    {
+      "id": 59,
+      "program": "AI",
+      "level": "المستوى الثاني",
+      "code": "ABS220",
+      "course": "Operation Research",
+      "instructor": "غير محدد",
+      "hours": 2
+    },
+    {
+      "id": 60,
+      "program": "AI",
+      "level": "المستوى الثالث",
+      "code": "ADS320",
+      "course": "Cyber Security",
+      "instructor": "أ.د. محمد الشرقاوي",
+      "hours": 2
+    },
+    {
+      "id": 61,
+      "program": "AI",
+      "level": "المستوى الثالث",
+      "code": "ADS321",
+      "course": "Big Data Analysis",
+      "instructor": "أ.د. محمد عبدالله",
+      "hours": 2
+    },
+    {
+      "id": 62,
+      "program": "AI",
+      "level": "المستوى الثالث",
+      "code": "ADS322",
+      "course": "Data Mining",
+      "instructor": "د. أمل النوساني",
+      "hours": 2
+    },
+    {
+      "id": 63,
+      "program": "AI",
+      "level": "المستوى الثالث",
+      "code": "ADS323",
+      "course": "Neural Network and Deep Learning",
+      "instructor": "أ.م.د/ محمد احمد إبراهيم محمد",
+      "hours": 2
+    },
+    {
+      "id": 64,
+      "program": "AI",
+      "level": "المستوى الثالث",
+      "code": "ADS324",
+      "course": "Internet of things",
+      "instructor": "د. سماح أحمد زكريا السيد شحاته",
+      "hours": 2
+    },
+    {
+      "id": 65,
+      "program": "AI",
+      "level": "المستوى الثالث",
+      "code": "ADS324",
+      "course": "Internet of things",
+      "instructor": "د. ريهام امين احمد على",
+      "hours": 2
+    },
+    {
+      "id": 66,
+      "program": "AI",
+      "level": "المستوى الثالث",
+      "code": "ADS336",
+      "course": "Soft Computing",
+      "instructor": "أ.د/ محمد خميس أبو السعود",
+      "hours": 2
+    },
+    {
+      "id": 67,
+      "program": "AI",
+      "level": "المستوى الرابع",
+      "code": "ADS420",
+      "course": "Web and social media analytics",
+      "instructor": "د. مي عبد ربه",
+      "hours": 2
+    },
+    {
+      "id": 68,
+      "program": "AI",
+      "level": "المستوى الرابع",
+      "code": "ADS422",
+      "course": "Computer vision",
+      "instructor": "أ.م.د/ محمد احمد إبراهيم محمد",
+      "hours": 2
+    },
+    {
+      "id": 69,
+      "program": "AI",
+      "level": "المستوى الرابع",
+      "code": "ADS421",
+      "course": "Selected topics at Data Science",
+      "instructor": "أ.د. محمد عبدالله",
+      "hours": 2
+    },
+    {
+      "id": 70,
+      "program": "AI",
+      "level": "المستوى الرابع",
+      "code": "ADS423",
+      "course": "Selected topics at Artificial Intelligence",
+      "instructor": "د/ أميرة سيد إبراهيم محمد احمد",
+      "hours": 2
+    },
+    {
+      "id": 71,
+      "program": "AI",
+      "level": "المستوى الرابع",
+      "code": "-",
+      "course": "Elective Course",
+      "instructor": "د. مي عبد ربه",
+      "hours": 2
+    },
+    {
+      "id": 72,
+      "program": "Cyber",
+      "level": "المستوى الثاني",
+      "code": "CIS206",
+      "course": "IoT",
+      "instructor": "أ.د/ حسن المهدى الوصيف",
+      "hours": 4
+    },
+    {
+      "id": 73,
+      "program": "Cyber",
+      "level": "المستوى الثاني",
+      "code": "CIS201",
+      "course": "Computer Organization and Architecture",
+      "instructor": "أ.م.د/ مجدي شيبوب على محمود",
+      "hours": 4
+    }
+  ]
+};
+    let APP_DATA = FALLBACK_DATA;
+    let chartProg = null, chartLvl = null, chartFac = null;
+
+    function getPrograms() { return [...new Set(APP_DATA.courses.map(d => d.program))]; }
+    function getFaculty() { return [...new Set(APP_DATA.courses.map(d => d.instructor))].filter(n => n && n !== 'غير محدد' && n !== 'علوم أساسية').sort(); }
+
+    async function loadSharedData() {
+      try {
+        const res = await fetch('./data.json?t=' + Date.now());
+        if (res.ok) {
+          APP_DATA = await res.json();
+        }
+      } catch (e) {
+        const local = localStorage.getItem('CS_SCHEDULES_DATA_2027');
+        if (local) { try { APP_DATA = JSON.parse(local); } catch (err) {} }
+      }
+      refreshAllUI();
+    }
+
+    function saveLocal() {
+      APP_DATA.lastUpdated = new Date().toISOString().slice(0, 10);
+      localStorage.setItem('CS_SCHEDULES_DATA_2027', JSON.stringify(APP_DATA));
+    }
+
+    function refreshAllUI() {
+      const programs = getPrograms();
+      const faculty = getFaculty();
+
+      // Update Program Dropdowns while preserving current selection
+      ['statsProgramSelect', 'progSelect', 'editProgSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        const prev = el.value || 'ALL';
+        el.innerHTML = `<option value="ALL">${id === 'statsProgramSelect' ? 'جميع البرامج (القسم بالكامل)' : 'جميع البرامج'}</option>` +
+          programs.map(p => `<option value="${p}">برنامج ${p}</option>`).join('');
+        el.value = programs.includes(prev) ? prev : 'ALL';
+      });
+
+      // Update Faculty Dropdown & Datalist
+      const facSel = document.getElementById('facultySelect');
+      const prevFac = facSel.value;
+      facSel.innerHTML = faculty.map(f => `<option value="${f}">${f}</option>`).join('');
+      if (faculty.includes(prevFac)) facSel.value = prevFac;
+
+      const dl = document.getElementById('facultyDatalist');
+      dl.innerHTML = [...faculty, 'غير محدد', 'علوم أساسية'].map(f => `<option value="${f}">`).join('');
+
+      updateOverviewStats();
+      renderEditorTable();
+      renderProgramTable();
+      renderFacultyTable();
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // ==================== EDITOR TAB ====================
+    function renderEditorTable() {
+      const p = document.getElementById('editProgSelect').value;
+      const q = document.getElementById('editSearch').value.trim().toLowerCase();
+      const tbody = document.getElementById('editorTableBody');
+      const programs = getPrograms();
+
+      const filtered = APP_DATA.courses
+        .map((c, idx) => ({ ...c, _idx: idx }))
+        .filter(c => {
+          const okP = p === 'ALL' || c.program === p;
+          const okQ = !q || c.course.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || c.instructor.toLowerCase().includes(q) || c.level.toLowerCase().includes(q);
+          return okP && okQ;
+        });
+
+      tbody.innerHTML = filtered.map((c, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>
+            <select class="edit-input" style="min-width:95px;" onchange="updateField(${c._idx}, 'program', this.value)">
+              ${['CS','Software','AI','Cyber'].map(pr => `<option value="${pr}" ${c.program === pr ? 'selected' : ''}>${pr}</option>`).join('')}
+            </select>
+          </td>
+          <td><input class="edit-input" value="${c.level.replace(/"/g, '&quot;')}" onchange="updateField(${c._idx}, 'level', this.value)" /></td>
+          <td><input class="edit-input" style="min-width:85px; direction:ltr; text-align:center;" value="${c.code.replace(/"/g, '&quot;')}" onchange="updateField(${c._idx}, 'code', this.value)" /></td>
+          <td><input class="edit-input" style="min-width:180px;" value="${c.course.replace(/"/g, '&quot;')}" onchange="updateField(${c._idx}, 'course', this.value)" /></td>
+          <td><input class="edit-input" style="min-width:200px;" list="facultyDatalist" value="${c.instructor.replace(/"/g, '&quot;')}" onchange="updateField(${c._idx}, 'instructor', this.value)" /></td>
+          <td><input type="number" min="0" max="12" class="edit-input edit-input-sm" value="${c.hours}" onchange="updateField(${c._idx}, 'hours', Number(this.value))" /></td>
+          <td class="center"><button class="btn btn-danger" onclick="deleteCourseRow(${c._idx})">🗑️</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function updateField(idx, field, val) {
+      APP_DATA.courses[idx][field] = val;
+      saveLocal();
+      document.getElementById('syncStatus').textContent = '🟡 تم تعديل البيانات محلياً — اضغط "حفظ ونشر على GitHub" أو "تحميل data.json" لتحديث بوابة الـ Staff للجميع.';
+      updateOverviewStats();
+      renderProgramTable();
+      renderFacultyTable();
+    }
+
+    function addNewCourseRow() {
+      const p = document.getElementById('editProgSelect').value;
+      APP_DATA.courses.unshift({
+        id: Date.now(),
+        program: p === 'ALL' ? 'CS' : p,
+        level: 'المستوى الأول',
+        code: 'NEW101',
+        course: 'مقرر جديد',
+        instructor: 'غير محدد',
+        hours: 2
+      });
+      saveLocal();
+      document.getElementById('syncStatus').textContent = '🟡 تمت إضافة صف جديد — لا تنسَ النشر على GitHub.';
+      refreshAllUI();
+    }
+
+    function deleteCourseRow(idx) {
+      if (!confirm('هل أنت متأكد من حذف هذا المقرر؟')) return;
+      APP_DATA.courses.splice(idx, 1);
+      saveLocal();
+      document.getElementById('syncStatus').textContent = '🟡 تم حذف المقرر محلياً — لا تنسَ النشر على GitHub.';
+      refreshAllUI();
+    }
+
+    // ==================== GITHUB SYNC & DOWNLOAD ====================
+    function openGithubModal() {
+      document.getElementById('ghOwner').value = localStorage.getItem('GH_OWNER') || '';
+      document.getElementById('ghRepo').value = localStorage.getItem('GH_REPO') || '';
+      document.getElementById('ghBranch').value = localStorage.getItem('GH_BRANCH') || 'main';
+      document.getElementById('ghToken').value = localStorage.getItem('GH_TOKEN') || '';
+      document.getElementById('githubModal').classList.add('open');
+    }
+    function closeGithubModal() { document.getElementById('githubModal').classList.remove('open'); }
+    function saveGithubSettings() {
+      localStorage.setItem('GH_OWNER', document.getElementById('ghOwner').value.trim());
+      localStorage.setItem('GH_REPO', document.getElementById('ghRepo').value.trim());
+      localStorage.setItem('GH_BRANCH', document.getElementById('ghBranch').value.trim() || 'main');
+      localStorage.setItem('GH_TOKEN', document.getElementById('ghToken').value.trim());
+      closeGithubModal();
+      document.getElementById('syncStatus').textContent = '✅ تم حفظ إعدادات GitHub بنجاح.';
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    async function pushToGithub() {
+      const owner = localStorage.getItem('GH_OWNER');
+      const repo = localStorage.getItem('GH_REPO');
+      const branch = localStorage.getItem('GH_BRANCH') || 'main';
+      const token = localStorage.getItem('GH_TOKEN');
+      if (!owner || !repo || !token) {
+        openGithubModal();
+        return;
+      }
+      const status = document.getElementById('syncStatus');
+      status.textContent = '⏳ جاري رفع التعديلات إلى GitHub...';
+      try {
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data.json`;
+        const getRes = await fetch(`${apiUrl}?ref=${branch}`, {
+          headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
+        });
+        let sha = undefined;
+        if (getRes.ok) {
+          const fileInfo = await getRes.json();
+          sha = fileInfo.sha;
+        }
+        APP_DATA.lastUpdated = new Date().toISOString().slice(0, 10);
+        const contentB64 = utf8ToBase64(JSON.stringify(APP_DATA, null, 2));
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `token ${token}`,
+            'Accept': 'application/vnd.github.v3+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: `تحديث الجداول الدراسية (${APP_DATA.lastUpdated})`,
+            content: contentB64,
+            branch: branch,
+            sha: sha
+          })
+        });
+        if (putRes.ok) {
+          status.textContent = '✅ تم النشر على GitHub بنجاح! ستظهر التعديلات في صفحة الـ Staff خلال ثوانٍ.';
+        } else {
+          const errData = await putRes.json();
+          status.textContent = '❌ فشل النشر: ' + (errData.message || putRes.status);
+        }
+      } catch (e) {
+        status.textContent = '❌ خطأ في الاتصال بـ GitHub: ' + e.message;
+      }
+    }
+
+    function downloadDataJson() {
+      APP_DATA.lastUpdated = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(APP_DATA, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'data.json';
+      a.click();
+    }
+
+    // ==================== OVERVIEW & CHARTS ====================
+    function updateOverviewStats() {
+      const selectedProg = document.getElementById('statsProgramSelect').value;
+      const subset = selectedProg === 'ALL' ? APP_DATA.courses : APP_DATA.courses.filter(d => d.program === selectedProg);
+      const programs = getPrograms();
+
+      document.getElementById('kpiCourses').textContent = subset.length;
+      document.getElementById('kpiHours').textContent = subset.reduce((s, d) => s + Number(d.hours || 0), 0);
+      document.getElementById('kpiFaculty').textContent = new Set(subset.map(d => d.instructor).filter(i => i && i !== 'غير محدد' && i !== 'علوم أساسية')).size;
+      document.getElementById('kpiUnassigned').textContent = subset.filter(d => d.instructor === 'غير محدد').length;
+
+      const ctx1 = document.getElementById('chartPrograms').getContext('2d');
+      if (chartProg) chartProg.destroy();
+      if (selectedProg === 'ALL') {
+        document.getElementById('chart1Title').textContent = 'توزيع الساعات حسب البرامج';
+        chartProg = new Chart(ctx1, {
+          type: 'doughnut',
+          data: { labels: programs, datasets: [{ data: programs.map(p => APP_DATA.courses.filter(d => d.program === p).reduce((s, d) => s + Number(d.hours || 0), 0)), backgroundColor: ['#2563eb', '#10b981', '#8b5cf6', '#f59e0b'] }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+      } else {
+        document.getElementById('chart1Title').textContent = `الساعات حسب المستوى في برنامج ${selectedProg}`;
+        const lvls = [...new Set(subset.map(d => d.level))];
+        chartProg = new Chart(ctx1, {
+          type: 'doughnut',
+          data: { labels: lvls, datasets: [{ data: lvls.map(l => subset.filter(d => d.level === l).reduce((s, d) => s + Number(d.hours || 0), 0)), backgroundColor: ['#0ea5e9', '#10b981', '#8b5cf6', '#f59e0b', '#ef4444'] }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+
+      const ctx2 = document.getElementById('chartLevels').getContext('2d');
+      if (chartLvl) chartLvl.destroy();
+      const levels = [...new Set(subset.map(d => d.level))];
+      chartLvl = new Chart(ctx2, {
+        type: 'bar',
+        data: { labels: levels, datasets: [{ label: 'عدد المقررات', data: levels.map(l => subset.filter(d => d.level === l).length), backgroundColor: '#1e3a5f', borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+
+      const ctx3 = document.getElementById('chartFaculty').getContext('2d');
+      if (chartFac) chartFac.destroy();
+      const facMap = {};
+      subset.forEach(d => {
+        if (!d.instructor || d.instructor === 'غير محدد' || d.instructor === 'علوم أساسية') return;
+        facMap[d.instructor] = (facMap[d.instructor] || 0) + Number(d.hours || 0);
+      });
+      const sortedFac = Object.entries(facMap).sort((a, b) => b[1] - a[1]);
+      chartFac = new Chart(ctx3, {
+        type: 'bar',
+        data: { labels: sortedFac.map(x => x[0]), datasets: [{ label: 'إجمالي الساعات', data: sortedFac.map(x => x[1]), backgroundColor: '#0ea5e9', borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    // ==================== PROGRAMS & FACULTY TABLES ====================
+    function getFilteredProgramData() {
+      const p = document.getElementById('progSelect').value;
+      const q = document.getElementById('progSearch').value.trim().toLowerCase();
+      return APP_DATA.courses.filter(d => (p === 'ALL' || d.program === p) && (!q || d.course.toLowerCase().includes(q) || d.code.toLowerCase().includes(q) || d.instructor.toLowerCase().includes(q)));
+    }
+
+    function renderProgramTable() {
+      const rows = getFilteredProgramData();
+      document.getElementById('progTableBody').innerHTML = rows.map((d, i) => `
+        <tr>
+          <td>${i + 1}</td><td><span class="badge badge-${d.program}">${d.program}</span></td><td>${d.level}</td>
+          <td class="code-cell">${d.code}</td><td style="font-weight:600;">${d.course}</td><td>${d.instructor}</td><td class="center">${d.hours}</td>
+        </tr>`).join('');
+    }
+
+    function renderFacultyTable() {
+      const f = document.getElementById('facultySelect').value;
+      const rows = APP_DATA.courses.filter(d => d.instructor === f);
+      document.getElementById('facKpiCourses').textContent = rows.length;
+      document.getElementById('facKpiHours').textContent = rows.reduce((s, d) => s + Number(d.hours || 0), 0);
+      document.getElementById('facKpiPrograms').textContent = [...new Set(rows.map(d => d.program))].join(' • ') || '-';
+      document.getElementById('facTableBody').innerHTML = rows.map((d, i) => `
+        <tr>
+          <td>${i + 1}</td><td><span class="badge badge-${d.program}">${d.program}</span></td><td>${d.level}</td>
+          <td class="code-cell">${d.code}</td><td style="font-weight:600;">${d.course}</td><td class="center">${d.hours}</td>
+        </tr>`).join('');
+    }
+
+    // ==================== EXCEL & PDF EXPORTS ====================
+    function toSheetRows(list, incInst = true) {
+      return list.map((d, i) => {
+        const obj = { "م": i + 1, "البرنامج": d.program, "المستوى / اللائحة": d.level, "كود المقرر": d.code, "اسم المقرر": d.course };
+        if (incInst) obj["عضو هيئة التدريس"] = d.instructor;
+        obj["عدد الساعات"] = d.hours;
+        return obj;
+      });
+    }
+    function addRtlSheet(wb, rows, title) {
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws['!views'] = [{ RTL: true }];
+      XLSX.utils.book_append_sheet(wb, ws, title.replace(/[\/?*\[\]:]/g, '').substring(0, 30));
+    }
+    function buildSummaryRows() {
+      const programs = getPrograms();
+      return getFaculty().map((f, i) => {
+        const sub = APP_DATA.courses.filter(d => d.instructor === f);
+        const row = { "م": i + 1, "عضو هيئة التدريس": f };
+        programs.forEach(p => row[`ساعات ${p}`] = sub.filter(d => d.program === p).reduce((s, d) => s + Number(d.hours || 0), 0));
+        row["إجمالي المقررات"] = sub.length;
+        row["إجمالي الساعات"] = sub.reduce((s, d) => s + Number(d.hours || 0), 0);
+        return row;
+      });
+    }
+    function exportSelectedProgramExcel() { const p = document.getElementById('progSelect').value; const wb = XLSX.utils.book_new(); addRtlSheet(wb, toSheetRows(getFilteredProgramData(), true), p === 'ALL' ? 'جميع البرامج' : p); XLSX.writeFile(wb, `جدول_برنامج_${p}.xlsx`); }
+    function exportAllProgramsExcel() { const wb = XLSX.utils.book_new(); addRtlSheet(wb, toSheetRows(APP_DATA.courses, true), 'الجدول المجمع'); getPrograms().forEach(p => addRtlSheet(wb, toSheetRows(APP_DATA.courses.filter(d => d.program === p), true), p)); XLSX.writeFile(wb, 'جداول_جميع_البرامج.xlsx'); }
+    function exportSelectedFacultyExcel() { const f = document.getElementById('facultySelect').value; const wb = XLSX.utils.book_new(); addRtlSheet(wb, toSheetRows(APP_DATA.courses.filter(d => d.instructor === f), false), f); XLSX.writeFile(wb, `جدول_${f.replace(/[\s\/\.]+/g, '_')}.xlsx`); }
+    function exportAllFacultyExcel() { const wb = XLSX.utils.book_new(); addRtlSheet(wb, buildSummaryRows(), 'ملخص النصاب'); getFaculty().forEach((f, idx) => addRtlSheet(wb, toSheetRows(APP_DATA.courses.filter(d => d.instructor === f), false), `${idx+1}_${f}`)); XLSX.writeFile(wb, 'جداول_جميع_أعضاء_التدريس.xlsx'); }
+    function exportSummaryExcel() { const wb = XLSX.utils.book_new(); addRtlSheet(wb, buildSummaryRows(), 'ملخص النصاب'); XLSX.writeFile(wb, 'ملخص_النصاب_التدريسي.xlsx'); }
+
+    function buildPrintTable(title, subtitle, rows, incInst = true) {
+      const totalHrs = rows.reduce((s, d) => s + Number(d.hours || 0), 0);
+      return `<div class="print-section"><div class="print-header"><h2>قسم علوم الحاسب — الجداول الدراسية 2026-2027</h2><p>${title}</p></div><div class="print-meta"><span>${subtitle}</span><span>المقررات: ${rows.length} | الساعات: ${totalHrs}</span></div><table><thead><tr><th>م</th><th>البرنامج</th><th>المستوى</th><th>الكود</th><th>المقرر</th>${incInst ? '<th>عضو هيئة التدريس</th>' : ''}<th>الساعات</th></tr></thead><tbody>${rows.map((d, i) => `<tr><td>${i+1}</td><td>${d.program}</td><td>${d.level}</td><td style="direction:ltr;text-align:center;">${d.code}</td><td>${d.course}</td>${incInst ? `<td>${d.instructor}</td>` : ''}<td style="text-align:center;">${d.hours}</td></tr>`).join('')}</tbody></table></div>`;
+    }
+    function triggerPrint(html) { document.getElementById('printArea').innerHTML = html; window.print(); }
+    function exportSelectedProgramPDF() { const p = document.getElementById('progSelect').value; triggerPrint(buildPrintTable(p === 'ALL' ? 'جميع البرامج' : `برنامج ${p}`, p, getFilteredProgramData(), true)); }
+    function exportAllProgramsPDF() { triggerPrint(getPrograms().map(p => buildPrintTable(`جدول برنامج ${p}`, `البرنامج: ${p}`, APP_DATA.courses.filter(d => d.program === p), true)).join('')); }
+    function exportSelectedFacultyPDF() { const f = document.getElementById('facultySelect').value; triggerPrint(buildPrintTable(`جدول: ${f}`, f, APP_DATA.courses.filter(d => d.instructor === f), false)); }
+    function exportAllFacultyPDF() { triggerPrint(getFaculty().map(f => buildPrintTable(`جدول: ${f}`, f, APP_DATA.courses.filter(d => d.instructor === f), false)).join('')); }
+    function exportSummaryPDF() {
+      const programs = getPrograms();
+      const rows = buildSummaryRows();
+      triggerPrint(`<div class="print-section"><div class="print-header"><h2>ملخص النصاب التدريسي 2026-2027</h2></div><table><thead><tr><th>م</th><th>عضو هيئة التدريس</th>${programs.map(p => `<th>${p}</th>`).join('')}<th>المقررات</th><th>الإجمالي</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r["م"]}</td><td>${r["عضو هيئة التدريس"]}</td>${programs.map(p => `<td style="text-align:center;">${r["ساعات "+p]}</td>`).join('')}<td style="text-align:center;">${r["إجمالي المقررات"]}</td><td style="text-align:center;font-weight:800;">${r["إجمالي الساعات"]}</td></tr>`).join('')}</tbody></table></div>`);
+    }
+
+    loadSharedData();
+  </script>
+</body>
+</html>
